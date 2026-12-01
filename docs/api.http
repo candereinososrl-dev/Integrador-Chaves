@@ -1,0 +1,174 @@
+### =====================================================================
+### Ejemplos de la API REST — Sistema de Gestión de Incidencias
+### Para usar con la extensión "REST Client" de VS Code (botón "Send Request").
+### 1) Ejecutá el login y copiá el token en la variable @token.
+### =====================================================================
+
+@base = http://localhost:3000/api
+@token = PEGAR_AQUI_EL_TOKEN
+
+### Estado del servidor
+GET {{base}}/salud
+
+### ---------------------------------------------------------------------
+### Autenticación
+### ---------------------------------------------------------------------
+
+### Registro (crea un usuario con rol empleado)
+POST {{base}}/auth/registro
+Content-Type: application/json
+
+{
+  "nombre": "Ana Torres",
+  "email": "ana.torres@empresa.com",
+  "password": "Clave1234"
+}
+
+### Login como administrador
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@empresa.com",
+  "password": "Admin123"
+}
+
+### Login como empleado
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "juan.perez@empresa.com",
+  "password": "Empleado123"
+}
+
+### Perfil del usuario autenticado
+GET {{base}}/auth/perfil
+Authorization: Bearer {{token}}
+
+### ---------------------------------------------------------------------
+### Incidencias
+### ---------------------------------------------------------------------
+
+### Listado con filtros, búsqueda, orden y paginación
+GET {{base}}/incidencias?estado=pendiente&prioridad=alta&orden=prioridad&pagina=1&limite=10
+Authorization: Bearer {{token}}
+
+### Búsqueda por texto
+GET {{base}}/incidencias?busqueda=impresora
+Authorization: Bearer {{token}}
+
+### Detalle
+GET {{base}}/incidencias/1
+Authorization: Bearer {{token}}
+
+### Crear
+POST {{base}}/incidencias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "No funciona el mouse",
+  "descripcion": "El mouse inalámbrico dejó de responder aunque le cambié las pilas.",
+  "categoria_id": 1,
+  "prioridad": "media"
+}
+
+### Modificar (solo el dueño y si está pendiente)
+PUT {{base}}/incidencias/8
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "titulo": "El monitor parpadea constantemente",
+  "descripcion": "El monitor secundario parpadea y por momentos se apaga.",
+  "categoria_id": 1,
+  "prioridad": "alta"
+}
+
+### Eliminar
+DELETE {{base}}/incidencias/9
+Authorization: Bearer {{token}}
+
+### Historial de estados
+GET {{base}}/incidencias/5/historial
+Authorization: Bearer {{token}}
+
+### Cambiar estado (admin) — queda registrado en el historial
+PATCH {{base}}/incidencias/8/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "estado": "en_proceso",
+  "comentario": "Se revisa el equipo en el puesto"
+}
+
+### Cambiar prioridad (admin)
+PATCH {{base}}/incidencias/8/prioridad
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "prioridad": "critica"
+}
+
+### Asignar a un técnico (admin). Usar null para quitar la asignación.
+PATCH {{base}}/incidencias/8/asignacion
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "asignado_a": 2
+}
+
+### ---------------------------------------------------------------------
+### Estadísticas
+### ---------------------------------------------------------------------
+GET {{base}}/estadisticas
+Authorization: Bearer {{token}}
+
+### ---------------------------------------------------------------------
+### Categorías
+### ---------------------------------------------------------------------
+GET {{base}}/categorias
+Authorization: Bearer {{token}}
+
+### Crear (admin)
+POST {{base}}/categorias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Telefonía",
+  "descripcion": "Teléfonos IP e internos"
+}
+
+### Modificar (admin)
+PUT {{base}}/categorias/7
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Otros",
+  "descripcion": "Problemas que no encajan en otra categoría"
+}
+
+### Eliminar (admin) — devuelve 409 si tiene incidencias
+DELETE {{base}}/categorias/7
+Authorization: Bearer {{token}}
+
+### ---------------------------------------------------------------------
+### Usuarios (admin)
+### ---------------------------------------------------------------------
+GET {{base}}/usuarios?rol=administrador
+Authorization: Bearer {{token}}
+
+### Cambiar rol
+PATCH {{base}}/usuarios/5/rol
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "rol": "administrador"
+}
