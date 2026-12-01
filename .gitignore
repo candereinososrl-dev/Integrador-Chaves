@@ -1,0 +1,21 @@
+# Dependencias
+node_modules/
+
+# Frontend compilado (se genera con "npm run build")
+frontend/dist/
+
+# Variables de entorno (contienen datos sensibles)
+.env
+.env.*
+!.env.example
+
+# Logs y archivos del sistema
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/*
+!.vscode/extensions.json
+.idea/
